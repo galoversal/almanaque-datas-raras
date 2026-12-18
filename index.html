@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Almanaque das Datas Raras — 366 Datas &amp; Sorteador</title>
+  <meta name="description" content="Catálogo interativo com todas as 366 datas do ano divididas em 7 níveis de raridade e sorteador ponderado onde 15 de junho é a data mais rara." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Crect x='10' y='14' width='44' height='40' rx='8' fill='%231e293b' stroke='%23fde047' stroke-width='3'/%3E%3Crect x='10' y='14' width='44' height='12' rx='6' fill='%23f59e0b'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='20' font-family='Arial' font-weight='bold' fill='%23f8fafc'%3E15%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
+
+  <header class="hero">
+    <div class="container">
+      <div class="hero-pill">366 datas completas • Incluindo 29 de fevereiro</div>
+      <h1>Almanaque das <span class="texto-gradiente">Datas Raras</span></h1>
+      <p class="hero-desc">
+        Todas as datas do ano catalogadas em 7 níveis de raridade com sorteador ponderado em tempo real.
+        Entre todas elas, apenas <strong>15 de junho</strong> pertence à classe suprema e possui a menor chance de todo o calendário.
+      </p>
+
+      <button type="button" class="destaque-supremo" id="btnDestaqueSupremo" title="Ver detalhes de 15 de junho">
+        <div class="destaque-badge">Relíquia Única</div>
+        <div class="destaque-info">
+          <strong>15 de junho</strong>
+          <span>Chance oficial: <code id="destaqueChance">0,000217% (1 em 460.491)</code></span>
+        </div>
+      </button>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">Datas no catálogo</span>
+          <strong class="stat-value" id="statTotalDatas">366</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Coleção descoberta</span>
+          <strong class="stat-value" id="statDescobertas">0 / 366</strong>
+          <div class="progress-track">
+            <div class="progress-bar" id="statProgressoBar"></div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Total de sorteios</span>
+          <strong class="stat-value" id="statTotalSorteios">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Mais rara obtida</span>
+          <strong class="stat-value stat-value-sm" id="statMaisRara">Nenhuma ainda</strong>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- SORTEADOR -->
+    <section class="panel" id="sorteador">
+      <div class="panel-header">
+        <div>
+          <h2>Gerador de Datas Sorteadas</h2>
+          <p>Sorteio matematicamente ponderado sem viés, baseado no peso oficial de cada raridade.</p>
+        </div>
+        <button type="button" class="btn btn-ghost" id="btnReset">Zerar progresso</button>
+      </div>
+
+      <div id="resultadoBox" class="resultado-box raridade-neutra" aria-live="polite">
+        <span id="resultadoBadge" class="badge badge-neutra">Pronto para sortear</span>
+        <div id="resultadoData" class="resultado-data">Clique em um botão abaixo</div>
+        <div id="resultadoSub" class="resultado-sub">Qual data do ano vai cair agora?</div>
+        <div id="resultadoChance" class="resultado-chance"></div>
+        <div id="resultadoNota" class="resultado-nota"></div>
+      </div>
+
+      <div class="botoes-sorteio">
+        <button type="button" class="btn btn-primary" id="btnSortear1">Sortear 1x</button>
+        <button type="button" class="btn btn-secondary" id="btnSortear5">Sortear 5x</button>
+        <button type="button" class="btn btn-secondary" id="btnSortear10">Sortear 10x</button>
+        <button type="button" class="btn btn-secondary" id="btnSortear100">Sortear 100x</button>
+        <button type="button" class="btn btn-accent" id="btnSortear1000">Simular 1.000x</button>
+      </div>
+
+      <div id="loteArea" class="lote-area hidden">
+        <div class="lote-topo">
+          <h3 id="loteTitulo">Resultado do lote</h3>
+          <span id="loteResumo" class="lote-resumo"></span>
+        </div>
+        <div id="loteCards" class="lote-cards"></div>
+      </div>
+
+      <div class="historico-box">
+        <h3>Últimas datas sorteadas</h3>
+        <div id="historicoLista" class="historico-lista">
+          <span class="texto-muted">Nenhum sorteio realizado ainda nesta sessão.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TABELA DE RARIDADES -->
+    <section class="panel" id="raridades">
+      <div class="panel-header">
+        <div>
+          <h2>Tabela Oficial de Raridades</h2>
+          <p>Todos os cálculos abaixo são gerados automaticamente a partir dos pesos reais do sorteador.</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="rarity-table">
+          <thead>
+            <tr>
+              <th>Raridade</th>
+              <th>Datas</th>
+              <th>Peso individual</th>
+              <th>Chance por data</th>
+              <th>1 em ~X sorteios</th>
+              <th>Chance da categoria</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaRaridadesBody"></tbody>
+        </table>
+      </div>
+
+      <div id="barrasRaridades" class="barras-raridades"></div>
+    </section>
+
+    <!-- CATÁLOGO COMPLETO -->
+    <section class="panel" id="catalogo">
+      <div class="panel-header">
+        <div>
+          <h2>Todas as 366 Datas do Ano</h2>
+          <p>Clique em qualquer data para ver sua probabilidade exata e quantas vezes ela já caiu para você.</p>
+        </div>
+        <span id="contadorCatalogo" class="contador-catalogo">Mostrando 366 datas</span>
+      </div>
+
+      <div class="filtros-grid">
+        <input
+          type="search"
+          id="filtroBusca"
+          class="input-control"
+          placeholder="Buscar (ex.: 25 de março, 15/06, junho, única)..."
+          aria-label="Buscar data"
+        />
+
+        <select id="filtroRaridade" class="input-control" aria-label="Filtrar por raridade">
+          <option value="todas">Todas as raridades</option>
+          <option value="unica">Única (Suprema)</option>
+          <option value="mitica">Mítica</option>
+          <option value="lendaria">Lendária</option>
+          <option value="epica">Épica</option>
+          <option value="rara">Rara</option>
+          <option value="incomum">Incomum</option>
+          <option value="comum">Comum</option>
+        </select>
+
+        <select id="filtroMes" class="input-control" aria-label="Filtrar por mês">
+          <option value="todos">Todos os meses</option>
+          <option value="1">Janeiro</option>
+          <option value="2">Fevereiro</option>
+          <option value="3">Março</option>
+          <option value="4">Abril</option>
+          <option value="5">Maio</option>
+          <option value="6">Junho</option>
+          <option value="7">Julho</option>
+          <option value="8">Agosto</option>
+          <option value="9">Setembro</option>
+          <option value="10">Outubro</option>
+          <option value="11">Novembro</option>
+          <option value="12">Dezembro</option>
+        </select>
+
+        <select id="filtroColecao" class="input-control" aria-label="Filtrar por status">
+          <option value="todas">Todas (coleção)</option>
+          <option value="descobertas">Apenas descobertas</option>
+          <option value="faltando">Ainda não sorteadas</option>
+        </select>
+
+        <select id="filtroOrdem" class="input-control" aria-label="Ordenar datas">
+          <option value="calendario">Ordem do ano (Jan–Dez)</option>
+          <option value="mais_rara">Mais rara primeiro</option>
+          <option value="mais_comum">Mais comum primeiro</option>
+          <option value="mais_sorteada">Mais sorteadas primeiro</option>
+        </select>
+      </div>
+
+      <div id="catalogoGrid" class="catalogo-grid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Almanaque das Datas Raras • Projeto estático compatível com GitHub Pages • Seu progresso fica salvo apenas no seu navegador.</p>
+    </div>
+  </footer>
+
+  <!-- MODAL DE DETALHES -->
+  <div id="modalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalData">
+    <div id="modalCard" class="modal-card">
+      <button type="button" id="modalFechar" class="modal-close" aria-label="Fechar detalhes">×</button>
+      <span id="modalBadge" class="badge">Raridade</span>
+      <h2 id="modalData" class="modal-titulo">Data</h2>
+      <p id="modalNota" class="modal-nota"></p>
+
+      <div class="modal-detalhes">
+        <div>
+          <span>Código do dia</span>
+          <strong id="modalCodigo">--/--</strong>
+        </div>
+        <div>
+          <span>Peso no sorteio</span>
+          <strong id="modalPeso">0</strong>
+        </div>
+        <div>
+          <span>Chance individual</span>
+          <strong id="modalChance">0%</strong>
+        </div>
+        <div>
+          <span>Probabilidade média</span>
+          <strong id="modalUmEm">1 em 0</strong>
+        </div>
+        <div>
+          <span>Comparado a 15 de junho</span>
+          <strong id="modalComparativo">--</strong>
+        </div>
+        <div>
+          <span>Vezes que saiu</span>
+          <strong id="modalVezes">0</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
